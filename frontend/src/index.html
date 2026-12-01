@@ -342,9 +342,9 @@ transactions = await txRes.json();
         const row = document.createElement("tr");
         const amountClass = tx.amount < 0 ? "amount-negative" : "amount-positive";
         row.innerHTML = `
-          <td>${tx.merchant}</td>
+          <td>${tx.merchant_name}</td>
           <td>${tx.category}</td>
-          <td>${new Date(tx.date).toLocaleDateString()}</td>
+          <td>${new Date(tx.txn_date).toLocaleDateString()}</td>
           <td style="text-align:right" class="${amountClass}">$${Math.abs(tx.amount).toFixed(2)}</td>
         `;
         tbody.appendChild(row);
