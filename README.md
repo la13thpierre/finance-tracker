@@ -108,6 +108,18 @@ kubectl create secret generic plaid-secrets \
 kubectl apply -f k8s/
 ```
 
+## Scripts: which one, when
+
+| Situation | Run |
+|---|---|
+| Fresh Codespace, or the cluster is dead | `./scripts/go.sh` |
+| Only rebuild the cluster | `./scripts/tf-rebuild.sh` |
+| Only reload the test data | `./scripts/plaid-sync.sh` |
+| Disk is full | `./scripts/cleanup.sh`, then `./scripts/go.sh` |
+| Tools missing (kind, terraform) | `./scripts/setup-tools.sh` |
+
+`go.sh` needs `ingestion-service/.env` with your Plaid sandbox keys (see `.env.example`).
+
 ### Running the cluster in Codespaces
 
 Two scripts in `scripts/` handle the Codespaces quirks:
