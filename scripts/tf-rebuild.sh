@@ -27,6 +27,7 @@ for s in $SERVICES; do
 done
 for i in postgres:16 redis:7; do
   docker image inspect $i >/dev/null 2>&1 || docker pull $i
+  printf "FROM $i\nLABEL flat=1\n" | docker build -q -t $i -
   kind load docker-image $i --name finance-tf
 done
 
