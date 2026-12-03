@@ -8,6 +8,7 @@ export TF_VAR_plaid_secret=$(grep PLAID_SECRET ingestion-service/.env | cut -d= 
 export TF_VAR_jwt_secret=${TF_VAR_jwt_secret:-$(openssl rand -hex 32)}
 export TF_VAR_postgres_password=finance
 
+docker system prune -a -f
 cd terraform/local
 if ! KUBECONFIG=kubeconfig kubectl get nodes >/dev/null 2>&1; then
   echo "Cluster not answering - resetting"
