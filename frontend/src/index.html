@@ -242,7 +242,7 @@
 </div>
 
 <script>
-  const API_BASE = location.hostname.endsWith(".app.github.dev") ? location.origin.replace(/-[0-9]+[.]/, "-4003.") : "http://localhost:4003";
+  const API_BASE = location.hostname.endsWith(".app.github.dev") ? location.origin.replace(/-[0-9]+[.]/, "-4003.") : (location.hostname === "localhost" ? "http://localhost:4003" : "/api/reporting");
 
   const token = localStorage.getItem("ft_token");
 if (!token) {
