@@ -114,6 +114,8 @@ kubectl apply -f k8s/
 |---|---|
 | Fresh Codespace, or the cluster is dead | `./scripts/go.sh` |
 | Only rebuild the cluster | `./scripts/tf-rebuild.sh` |
+| Deploy to EKS (costs money) | `./scripts/eks-deploy.sh` |
+| Remove everything from EKS | `./scripts/eks-destroy.sh` |
 | Only reload the test data | `./scripts/plaid-sync.sh` |
 | Disk is full | `./scripts/cleanup.sh`, then `./scripts/go.sh` |
 | Tools missing (kind, terraform) | `./scripts/setup-tools.sh` |
@@ -124,7 +126,6 @@ kubectl apply -f k8s/
 
 Two scripts in `scripts/` handle the Codespaces quirks:
 
-- `scripts/rebuild-cluster.sh` recreates the kind cluster from scratch: builds any missing images, loads them into the cluster, creates the Secrets, applies `k8s/` and waits for the pods. Use it when the cluster is broken or Docker was wiped after a Codespace restart. It deletes the existing cluster, so the Postgres data is lost.
 - `scripts/plaid-sync.sh` pulls the Plaid sandbox transactions and pushes them into the cluster's Redis queue. Run it after the pods are up, since a fresh Postgres starts empty.
 
 **Why the Plaid sync runs outside the cluster:** pods in a kind cluster inside GitHub Codespaces have no outbound internet access (DNS and direct TCP to the outside both time out), so the ingestion pod can't reach `sandbox.plaid.com`. The sync script instead port-forwards the cluster's Redis, runs the ingestion service locally against it, and the categorization pod in the cluster processes the queue as normal. This is a Codespaces limitation and shouldn't apply on EKS.
@@ -143,11 +144,11 @@ Next step: an EKS cluster on AWS, provisioned the same way with Terraform. The A
 
 ### EKS (plan-only)
 
-`terraform/eks` describes the AWS version of this setup: a VPC with public and private subnets, an EKS cluster with a managed node group of two t3.medium servers, and an ECR repository for each service. It is only ever run with `terraform plan` (59 resources, nothing created). A real EKS cluster costs roughly $6-8 per day with no free tier, so I deliberately do not leave it running. To deploy it for real: pick a current standard-support Kubernetes version, run `terraform apply`, push the images to ECR, install the Helm chart, then `terraform destroy` the same day.
+`terraform/eks` describes the AWS version of this setup: a VPC with public and private subnets, an EKS cluster with a managed node group of two t3.medium servers, and an ECR repository for each service. It is only ever run with `terraform plan` (61 resources, nothing created). A real EKS cluster costs roughly $6-8 per day with no free tier, so I deliberately do not leave it running. The deploy and destroy scripts are written and ready (not run yet). To deploy for real: run `terraform apply`, then `./scripts/eks-deploy.sh` (pushes the images to ECR and installs the Helm chart), then `./scripts/eks-destroy.sh` (removes everything the same day).
 
 ### Monitoring (planned)
 
-Prometheus and Grafana on the same local cluster using the `kube-prometheus-stack` Helm chart, with dashboards for pod CPU, memory and restarts. Screenshots will go here once it's running.
+Prometheus and Grafana on the EKS cluster on deploy day using the `kube-prometheus-stack` Helm chart, with dashboards for pod CPU, memory and restarts. Screenshots will go here once it's running.
 
 ## CI/CD
 
